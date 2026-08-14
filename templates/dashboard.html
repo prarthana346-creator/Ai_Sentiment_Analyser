@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>AI Sentiment Dashboard</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+
+</head>
+
+
+<body>
+
+    <!-- ================= NAVBAR ================= -->
+
+    <nav class="navbar">
+
+        <div class="logo">
+            🤖 SentimentAI
+        </div>
+
+        <div class="nav-links">
+
+            <a href="/" class="active">
+                Dashboard
+            </a>
+
+            <a href="/analyze">
+                Analyze
+            </a>
+
+        </div>
+
+    </nav>
+
+
+    <!-- ================= MAIN DASHBOARD ================= -->
+
+    <main class="dashboard-container">
+
+
+        <!-- WELCOME SECTION -->
+
+        <section class="welcome-section">
+
+            <div class="welcome-icon">
+                🤖
+            </div>
+
+            <h1>
+                Welcome to AI Sentiment Analyzer
+            </h1>
+
+            <p>
+                Analyze reviews, comments and statements using
+                Artificial Intelligence and discover whether they
+                are positive, negative or neutral.
+            </p>
+
+            <a href="/analyze" class="analyze-button">
+                Start Analyzing →
+            </a>
+
+        </section>
+
+
+        <!-- DASHBOARD TITLE -->
+
+        <section class="dashboard-header">
+
+            <h2>
+                Sentiment Overview
+            </h2>
+
+            <p>
+                A summary of all analyzed statements.
+            </p>
+
+        </section>
+
+
+        <!-- KPI CARDS -->
+
+        <section class="kpi-grid">
+
+
+            <!-- TOTAL -->
+
+            <div class="kpi-card">
+
+                <div class="kpi-icon">
+                    📝
+                </div>
+
+                <div>
+
+                    <h3>
+                        {{ total_reviews }}
+                    </h3>
+
+                    <p>
+                        Total Reviews
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- POSITIVE -->
+
+            <div class="kpi-card">
+
+                <div class="kpi-icon">
+                    😊
+                </div>
+
+                <div>
+
+                    <h3>
+                        {{ positive }}
+                    </h3>
+
+                    <p>
+                        Positive
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- NEGATIVE -->
+
+            <div class="kpi-card">
+
+                <div class="kpi-icon">
+                    😞
+                </div>
+
+                <div>
+
+                    <h3>
+                        {{ negative }}
+                    </h3>
+
+                    <p>
+                        Negative
+                    </p>
+
+                </div>
+
+            </div>
+
+
+            <!-- NEUTRAL -->
+
+            <div class="kpi-card">
+
+                <div class="kpi-icon">
+                    😐
+                </div>
+
+                <div>
+
+                    <h3>
+                        {{ neutral }}
+                    </h3>
+
+                    <p>
+                        Neutral
+                    </p>
+
+                </div>
+
+            </div>
+
+        </section>
+
+
+        <!-- ================= CHART ================= -->
+
+        <section class="chart-card">
+
+            <h2>
+                Sentiment Distribution
+            </h2>
+
+            <canvas id="sentimentChart"></canvas>
+
+        </section>
+
+
+        <!-- ================= RECENT REVIEWS ================= -->
+
+        <section class="reviews-section">
+
+            <h2>
+                Recent Analyses
+            </h2>
+
+            <div class="table-container">
+
+                <table>
+
+                    <thead>
+
+                        <tr>
+
+                            <th>
+                                Statement
+                            </th>
+
+                            <th>
+                                Sentiment
+                            </th>
+
+                            <th>
+                                Confidence
+                            </th>
+
+                            <th>
+                                Date
+                            </th>
+
+                        </tr>
+
+                    </thead>
+
+
+                    <tbody>
+
+                        {% for review in reviews %}
+
+                        <tr>
+
+                            <td>
+                                {{ review.text }}
+                            </td>
+
+                            <td>
+
+                                <span class="badge
+                                    {% if review.sentiment == 'POSITIVE' %}
+                                        badge-positive
+                                    {% elif review.sentiment == 'NEGATIVE' %}
+                                        badge-negative
+                                    {% else %}
+                                        badge-neutral
+                                    {% endif %}">
+
+                                    {{ review.sentiment }}
+
+                                </span>
+
+                            </td>
+
+                            <td>
+                                {{ review.confidence }}%
+                            </td>
+
+                            <td>
+                                {{ review.created_at }}
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+
+                            <td colspan="4"
+                                class="no-data">
+
+                                No analyses yet.
+
+                            </td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+
+    </main>
+
+
+    <!-- ================= FOOTER ================= -->
+
+    <footer>
+
+        <p>
+            AI Sentiment Analyzer • Built with AI & NLP
+        </p>
+
+    </footer>
+
+
+    <!-- ================= CHART.JS ================= -->
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+
+    <script>
+
+        const positive = {{ positive }};
+        const negative = {{ negative }};
+        const neutral = {{ neutral }};
+
+        const ctx =
+            document.getElementById("sentimentChart");
+
+
+        new Chart(ctx, {
+
+            type: "doughnut",
+
+            data: {
+
+                labels: [
+                    "Positive",
+                    "Negative",
+                    "Neutral"
+                ],
+
+                datasets: [{
+
+                    data: [
+                        positive,
+                        negative,
+                        neutral
+                    ]
+
+                }]
+
+            },
+
+            options: {
+
+                responsive: true,
+
+                plugins: {
+
+                    legend: {
+                        position: "bottom"
+                    }
+
+                }
+
+            }
+
+        });
+
+    </script>
+
+</body>
+
+</html>

@@ -1,61 +1,85 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
+
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
 
     <title>AI Sentiment Analyzer</title>
 
     <link rel="stylesheet"
           href="{{ url_for('static', filename='css/style.css') }}">
+
 </head>
+
 
 <body>
 
+    <!-- NAVBAR -->
+
     <nav class="navbar">
 
-        <div class="logo">
-            🤖 SentimentAI
-        </div>
+    <div class="logo">
+        🤖 SentimentAI
+    </div>
 
-        <div class="nav-links">
-            <a href="/">Analyze</a>
-            <a href="/dashboard">Dashboard</a>
-        </div>
+    <div class="nav-links">
 
-    </nav>
+        <a href="/" >
+            Dashboard
+        </a>
 
+        <a href="/analyze" class=" active">
+            Analyze
+        </a>
+
+    </div>
+
+</nav>
+
+    <!-- MAIN -->
 
     <main class="container">
 
         <section class="hero">
 
-            <h1>AI-Based Sentiment Analyzer</h1>
+            <h1>
+                AI Sentiment Analyzer
+            </h1>
 
             <p>
-                Analyze reviews and text using Artificial Intelligence
-                and discover whether the sentiment is positive, negative,
-                or neutral.
+                Understand the emotion behind every statement
+                using Artificial Intelligence.
             </p>
 
         </section>
 
 
+        <!-- ANALYSIS BOX -->
+
         <section class="analyzer-card">
 
-            <h2>Analyze Your Text</h2>
+            <h2>
+                Analyze a Statement
+            </h2>
 
             <p class="subtitle">
-                Enter a product review, social media comment, or any text.
+                Enter a review, comment, or any statement below.
             </p>
 
-            <form action="/analyze" method="POST">
+
+            <form action="/predict"
+                  method="POST">
 
                 <textarea
                     name="text"
                     id="reviewText"
                     placeholder="Example: I absolutely love this product..."
-                    required></textarea>
+                    required>{{ text if text else '' }}</textarea>
+
 
                 <div class="form-footer">
 
@@ -64,7 +88,7 @@
                     </span>
 
                     <button type="submit">
-                        🔍 Analyze Sentiment
+                        🔍 Analyze
                     </button>
 
                 </div>
@@ -74,13 +98,32 @@
         </section>
 
 
+        <!-- ERROR -->
+
+        {% if error %}
+
+        <div class="error-message">
+
+            ⚠️ {{ error }}
+
+        </div>
+
+        {% endif %}
+
+
+        <!-- RESULT -->
+
         {% if result %}
 
         <section class="result-card">
 
-            <h2>Analysis Result</h2>
+            <h2>
+                Analysis Result
+            </h2>
+
 
             <div class="result-content">
+
 
                 <div class="sentiment-circle
                     {% if result.sentiment == 'POSITIVE' %}
@@ -115,6 +158,7 @@
                         </strong>
                     </p>
 
+
                     <div class="confidence-bar">
 
                         <div
@@ -133,42 +177,13 @@
         {% endif %}
 
 
-        <section class="info-section">
-
-            <div class="info-card">
-                <span>🧠</span>
-                <h3>AI Powered</h3>
-                <p>
-                    Uses a transformer-based NLP model.
-                </p>
-            </div>
-
-            <div class="info-card">
-                <span>📊</span>
-                <h3>Three Sentiments</h3>
-                <p>
-                    Positive, Negative and Neutral.
-                </p>
-            </div>
-
-            <div class="info-card">
-                <span>⚡</span>
-                <h3>Real-Time Analysis</h3>
-                <p>
-                    Get sentiment results instantly.
-                </p>
-            </div>
-
-        </section>
-
     </main>
 
 
     <footer>
 
         <p>
-            AI Sentiment Analyzer | Built with Python,
-            Flask & Hugging Face
+            AI Sentiment Analyzer • Python • Flask • Hugging Face • MongoDB
         </p>
 
     </footer>
@@ -177,4 +192,5 @@
     <script src="{{ url_for('static', filename='js/script.js') }}"></script>
 
 </body>
+
 </html>

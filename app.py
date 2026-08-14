@@ -6,9 +6,9 @@ from datetime import datetime
 app = Flask(__name__)
 
 
-# ==============================
-# MongoDB Connection
-# ==============================
+# ==========================================
+# MONGODB
+# ==========================================
 
 try:
     client = MongoClient(
@@ -19,86 +19,21 @@ try:
     db = client["SentimentDB"]
     reviews_collection = db["reviews"]
 
-    # Test connection
     client.server_info()
 
     print("MongoDB Connected Successfully!")
 
 except Exception as e:
-
     print("MongoDB connection failed:", e)
-
     reviews_collection = None
 
 
-# ==============================
-# Home Page
-# ==============================
+# ==========================================
+# DASHBOARD = FIRST PAGE
+# ==========================================
 
 @app.route("/")
 def home():
-
-    return render_template(
-        "index.html"
-    )
-
-
-# ==============================
-# Analyze Sentiment
-# ==============================
-
-@app.route("/analyze", methods=["POST"])
-def analyze():
-
-    text = request.form.get("text", "").strip()
-
-    if not text:
-
-        return render_template(
-            "index.html",
-            error="Please enter some text."
-        )
-
-    try:
-
-        # Send text to AI model
-        result = analyze_sentiment(text)
-
-        sentiment = result["sentiment"]
-        confidence = result["confidence"]
-
-        # Save result to MongoDB
-        if reviews_collection is not None:
-
-            reviews_collection.insert_one({
-                "text": text,
-                "sentiment": sentiment,
-                "confidence": confidence,
-                "created_at": datetime.now()
-            })
-
-        return render_template(
-            "index.html",
-            result=result,
-            text=text
-        )
-
-    except Exception as e:
-
-        print("Analysis Error:", e)
-
-        return render_template(
-            "index.html",
-            error="Something went wrong while analyzing the text."
-        )
-
-
-# ==============================
-# Dashboard
-# ==============================
-
-@app.route("/dashboard")
-def dashboard():
 
     total_reviews = 0
     positive = 0
@@ -129,9 +64,8 @@ def dashboard():
             .limit(20)
         )
 
-        # Remove MongoDB ObjectId because
-        # the template doesn't need it
         for review in reviews:
+
             review.pop("_id", None)
 
             if "created_at" in review:
@@ -149,14 +83,72 @@ def dashboard():
     )
 
 
-# ==============================
-# Run Flask
-# ==============================
+# ==========================================
+# ANALYZE PAGE
+# ==========================================
+
+@app.route("/analyze")
+def analyze_page():
+
+    return render_template("index.html")
+
+
+# ==========================================
+# PROCESS SENTIMENT
+# ==========================================
+
+@app.route("/predict", methods=["POST"])
+def predict():
+
+    text = request.form.get("text", "").strip()
+
+    if not text:
+
+        return render_template(
+            "index.html",
+            error="Please enter a statement."
+        )
+
+    try:
+
+        result = analyze_sentiment(text)
+
+        sentiment = result["sentiment"]
+        confidence = result["confidence"]
+
+        if reviews_collection is not None:
+
+            reviews_collection.insert_one({
+                "text": text,
+                "sentiment": sentiment,
+                "confidence": confidence,
+                "created_at": datetime.now()
+            })
+
+        return render_template(
+            "index.html",
+            result=result,
+            text=text
+        )
+
+    except Exception as e:
+
+        print("Analysis Error:", e)
+
+        return render_template(
+            "index.html",
+            error="Unable to analyze the statement."
+        )
+
+
+# ==========================================
+# RUN FLASK
+# ==========================================
 
 if __name__ == "__main__":
 
     app.run(
-        debug=True,
         host="127.0.0.1",
-        port=5000
+        port=5000,
+        debug=True
     )
